@@ -1,9 +1,15 @@
 
+recording:
+  base-url: ${RECORDING_SERVICE_URL:http://localhost:9001}
+
 server:
   port: 9003
   shutdown: graceful
 
 spring:
+  mvc:
+    problemdetails:
+      enabled: true
   application:
     name: dictionary-service
   lifecycle:
