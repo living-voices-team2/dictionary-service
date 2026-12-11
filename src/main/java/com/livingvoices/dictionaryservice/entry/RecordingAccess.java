@@ -9,6 +9,8 @@ import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import io.github.resilience4j.core.IntervalFunction;
 import io.github.resilience4j.retry.Retry;
 import io.github.resilience4j.retry.RetryConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -20,6 +22,8 @@ import org.springframework.web.client.RestClientException;
 
 @Component
 class RecordingAccess {
+
+    private static final Logger log = LoggerFactory.getLogger(RecordingAccess.class);
     private final RestClient client;
     private final CircuitBreaker breaker;
     private final Retry retry;
@@ -42,6 +46,10 @@ class RecordingAccess {
                 .slidingWindowSize(10).minimumNumberOfCalls(5).failureRateThreshold(50)
                 .waitDurationInOpenState(openDuration).permittedNumberOfCallsInHalfOpenState(2)
                 .ignoreExceptions(HttpClientErrorException.class).build());
+
+        breaker.getEventPublisher().onStateTransition(event ->
+                log.info("Recording circuit breaker state transition: {}",
+                        event.getStateTransition()));
     }
 
     boolean permits(long recordingId, String token) {
